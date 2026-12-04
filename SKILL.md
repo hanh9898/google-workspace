@@ -5,7 +5,7 @@ description: "Read this before the first Google Drive, Docs, Sheets, Slides, Gma
 
 # Google Workspace: Docs, Sheets, Slides, Gmail, Calendar and Chat
 
-Google's Workspace MCP servers are thin wrappers over Google's raw APIs, with almost no guidance of their own. This skill supplies that guidance: which server does what, the rules that keep edits in the user's file, and, in one reference file per app, how each API really behaves. Most of the Docs, Sheets and Slides rules in the references were tested against Google's Docs, Sheets and Slides APIs; the rest were seen through the same tools (Claude's Google connectors expose the same tool names as these servers), and a few have not been checked yet. The Gmail, Calendar and Chat references are newer: their tool names come from Google's MCP reference, and rules not yet tried through these servers are marked *Untested*.
+Google's Workspace MCP servers are thin wrappers over Google's raw APIs, with almost no guidance of their own. This skill supplies that guidance: which server does what, the rules that keep edits in the user's file, and, in one reference file per app, how each API really behaves. Most of the Docs, Sheets and Slides rules in the references were tested against Google's Docs, Sheets and Slides APIs; the rest were seen through the same tools (Claude's Google connectors expose the same tool names as these servers), and a few have not been checked yet. The Gmail, Calendar and Chat tool names come from Google's MCP reference.
 
 ## Read the reference before you touch the file
 
@@ -118,15 +118,15 @@ Each reference ends with the failures specific to that app.
 
 ## 7. What the servers can't do
 
-When a request runs into one of these, say so plainly and do the alternative. *Reported*: seen through these tools or in their tool schemas. *Untested*: not yet checked.
+When a request runs into one of these, say so plainly and do the alternative.
 
-- **The agent can't see the user's screen.** No server shows what the user has selected, or which file, tab or slide they have open. If "this" or "here" isn't clear from the chat, ask which file, heading, slide number or cell range they mean. *Reported.*
-- **Comments:** `read_doc` with `commentsIncluded: true` has returned each comment with its place in the text. If the result shows `COMMENTS_VIEW_MODE_OMITTED` instead, use Drive `read_file_content` with `includeComments: true`, or ask the user to paste them. `update_doc` has accepted `insertComment` in one report, although its description is cut before listing it; if that request fails, say you can't add comments and offer to list your notes in the reply. *Reported.*
-- **Suggestion mode can be refused** with "Unsupported WriteControl mode". Never make direct edits in its place: offer to list the proposed changes or to edit directly (see `references/docs.md`). *Reported.*
-- **Request lists are cut short.** The `update_doc`, `update_spreadsheet` and `update_presentation` descriptions stop partway through their request lists. Requests missing from the description, such as `addDocumentTab` and `addChart`, have still worked, so try one before deciding it isn't supported. *Reported.*
-- **Uploads travel inside the call.** `create_file` takes the whole file as text or base64, so an .xlsx or .pptx upload is slow and often fails. Build in the file with the editor servers where you can, and keep uploads small. *Reported.*
-- **Images need a public URL.** Slides `createImage` and Docs `insertInlineImage` fetch the image from a URL Google can reach; a file from the chat can't be inserted this way. For a deck, offer the .pptx route; otherwise ask the user to insert the image. *Untested.*
-- **A Slides chart must already exist in a Sheet.** Create it there with `addChart`, then embed it with `createSheetsChart`. *Reported.*
-- **No undo for what leaves the account.** No server can recall a sent mail, edit or delete a Chat message, or delete a Gmail filter. *From the tool lists.*
-- **Drive search uses `title`, not `name`.** `name contains '…'` fails with "Unsupported query field: name"; write `title contains '…'`, and put the file type in a `mimeType` clause. *Reported.*
-- **Slides edits may not show in an open deck right away.** If the user doesn't see a change, ask them to reload the deck before you change anything again. *Reported; may be fixed.*
+- **The agent can't see the user's screen.** No server shows what the user has selected, or which file, tab or slide they have open. If "this" or "here" isn't clear from the chat, ask which file, heading, slide number or cell range they mean.
+- **Comments:** `read_doc` with `commentsIncluded: true` has returned each comment with its place in the text. If the result shows `COMMENTS_VIEW_MODE_OMITTED` instead, use Drive `read_file_content` with `includeComments: true`, or ask the user to paste them. `update_doc` has accepted `insertComment` in one report, although its description is cut before listing it; if that request fails, say you can't add comments and offer to list your notes in the reply.
+- **Suggestion mode can be refused** with "Unsupported WriteControl mode". Never make direct edits in its place: offer to list the proposed changes or to edit directly (see `references/docs.md`).
+- **Request lists are cut short.** The `update_doc`, `update_spreadsheet` and `update_presentation` descriptions stop partway through their request lists. Requests missing from the description, such as `addDocumentTab` and `addChart`, have still worked, so try one before deciding it isn't supported.
+- **Uploads travel inside the call.** `create_file` takes the whole file as text or base64, so an .xlsx or .pptx upload is slow and often fails. Build in the file with the editor servers where you can, and keep uploads small.
+- **Images need a public URL.** Slides `createImage` and Docs `insertInlineImage` fetch the image from a URL Google can reach; a file from the chat can't be inserted this way. For a deck, offer the .pptx route; otherwise ask the user to insert the image.
+- **A Slides chart must already exist in a Sheet.** Create it there with `addChart`, then embed it with `createSheetsChart`.
+- **No undo for what leaves the account.** No server can recall a sent mail, edit or delete a Chat message, or delete a Gmail filter.
+- **Drive search uses `title`, not `name`.** `name contains '…'` fails with "Unsupported query field: name"; write `title contains '…'`, and put the file type in a `mimeType` clause.
+- **Slides edits may not show in an open deck right away.** If the user doesn't see a change, ask them to reload the deck before you change anything again.

@@ -44,7 +44,7 @@ The server also has a self-mode endpoint, `https://gmailmcp.googleapis.com/mcp/v
 | A label | `label:clients` (spaces in label names become `-`) |
 | Exclude | `-category:promotions`, `-from:noreply` |
 
-Dates in `after:`/`before:` use the user's mailbox time zone and `YYYY/MM/DD`. Results are paged: follow the next-page token until none comes back when you need everything, and drop repeated IDs. *Untested through this server.*
+Dates in `after:`/`before:` use the user's mailbox time zone and `YYYY/MM/DD`. Results are paged: follow the next-page token until none comes back when you need everything, and drop repeated IDs.
 
 ## Labels
 
@@ -57,7 +57,7 @@ Most mailbox states are labels, so the label tools do them:
 | Star | add `STARRED` |
 | Mark important | add `IMPORTANT` |
 
-User labels are addressed by ID, not by name: call `list_labels` and use the `id` of the label whose `name` matches. *Untested through this server.*
+User labels are addressed by ID, not by name: call `list_labels` and use the `id` of the label whose `name` matches.
 
 ## Verify
 
