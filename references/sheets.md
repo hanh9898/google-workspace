@@ -1,6 +1,6 @@
 # Google Sheets reference
 
-As a first step, before you create a sheet or change one, you must read the spreadsheet design rules below in full. After them, this file covers the Sheets connector (`get_spreadsheet`, `get_values`, `update_values`, `update_formulas`, `insert_dimension`, and `update_spreadsheet`) and how to carry out the design rules with it. Most of the connector behavior here was tested against Google's Sheets API; the rest was seen through the connector, and a few rules have not been checked yet.
+As a first step, before you create a sheet or change one, you must read the spreadsheet design rules below in full. After them, this file covers the Google Sheets MCP server (`get_spreadsheet`, `get_values`, `update_values`, `update_formulas`, `insert_dimension`, and `update_spreadsheet`) and how to carry out the design rules with it. Most of the server behavior here was tested against Google's Sheets API; the rest was seen through the MCP server, and a few rules have not been checked yet.
 
 # Spreadsheet design
 
@@ -131,7 +131,7 @@ Every value that comes into the workbook from outside it should be traceable wit
 - **A figure you looked up on its own** (on a web page, or in a document or dashboard) and placed in your own layout gets a note on the value cell itself, not on its row label or header. If A8 is "Cash and cash equivalents" and B8 is $179,172, the note goes on B8. Use the source format from "Inputs and hardcoded values", with the URL of the page you actually read the figure from, not the index page you started at: `Source: Apple Investor Relations, https://investor.apple.com/sec-filings/annual-reports/2024`. This includes figures you found earlier in the conversation.
 - **A table you bring in whole** gets exactly one note, on its top-left header cell (C4 for a table at C4:F20), and no notes on the value cells or the other headers. This covers the rows of an uploaded file, a query result, query results the user pasted, and a table you transcribe from a document, such as a financial statement from a PDF.
   - For an uploaded file or document: `Source: [file name], [page or table, if it applies], uploaded [date]`.
-  - For a query result: `Source: [system] ([object]), [N] rows, run [date, time and time zone]. [How obtained]. Full query on the Data Sources tab.` N counts data rows, not the header. "How obtained" is "Run by Claude" when you ran the query, or "Pasted into chat by user; not run by Claude" when the user supplied the results. Never word a note as if you ran a query whose results were given to you.
+  - For a query result: `Source: [system] ([object]), [N] rows, run [date, time and time zone]. [How obtained]. Full query on the Data Sources tab.` N counts data rows, not the header. "How obtained" is "Run by the AI assistant" when you ran the query, or "Pasted into chat by user; not run by the AI assistant" when the user supplied the results. Never word a note as if you ran a query whose results were given to you.
 - **Query results also get a row on a "Data Sources" tab,** one row per result set. Make it the last tab and keep it visible. Its columns, in order: Written to (Sheet!Range, including the header row) | Source | Object (database.schema.table, endpoint, URL or file name) | Obtained via | Query or request (the exact query, or the user's request in their own words if no query was shown; never invent one) | Parameters | Run at | Requested by (the person who asked, if you know their name) | Row count | Changes after retrieval (none, or what you did: sorted, filtered, pivoted, converted units) | Notes. If you run a query again, add a new row and write "superseded" in the old row's Notes instead of overwriting it. If you remove a table, write "removed" in its row's Notes.
 - **Run at** is when the data was pulled, as the tool or the user reports it. Turn a relative day such as "yesterday" into a date, and type it as text; never use `NOW()` or `TODAY()`, which change every time the file opens.
 - **Keep secrets and personal identifiers out of the audit record.** Credentials, API tokens, passwords and connection strings never go anywhere in the workbook. In the query text, the notes and the Data Sources tab, replace personal identifiers that appear as literal values with [REDACTED]: government ID numbers, full bank-account or payment-card numbers, the name or date of birth of a private individual, home addresses, and personal email addresses or phone numbers. Keep table and column names, company and product names, internal record keys and non-identifying filter values, so the query can still be read and run again. `WHERE ssn = '123-45-6789' AND region = 'EMEA'` becomes `WHERE ssn = '[REDACTED]' AND region = 'EMEA'`. The returned rows go into the sheet as the user asked; this rule is about not copying identifiers into the record a second time.
@@ -153,16 +153,16 @@ Every value that comes into the workbook from outside it should be traceable wit
 - **Check the sources.** Every figure from outside the workbook has the source note "Sources and citations" asks for.
 - **Check the formatting** against the user's request and the conventions above.
 
-# Sheets connector
+# Sheets MCP server
 
 ## Applying the design rules
 
 - **Colors:** a `sheets_helper.py format` rule takes the hex values from the design rules above in `fg` and `bg`, such as `{"range": "B2:B8", "fg": "#0000FF"}` for inputs.
-- **Number formats:** the helper's `currency` is the `$#,##0;($#,##0);"-"` from the design rules above and its `multiple` is `0.0"x"`. Its `percent` is plain `0.0%`, which shows zero as 0.0%; in a financial model, pass the pattern `0.0%;(0.0%);"-"` instead. *Untested through the connector.*
+- **Number formats:** the helper's `currency` is the `$#,##0;($#,##0);"-"` from the design rules above and its `multiple` is `0.0"x"`. Its `percent` is plain `0.0%`, which shows zero as 0.0%; in a financial model, pass the pattern `0.0%;(0.0%);"-"` instead. *Untested through the MCP server.*
 - **Years as text:** write `'2024` with a leading apostrophe. Without it, both write tools store the number 2024.
-- **Source notes:** an `updateCells` request sets a cell's note: `{"updateCells": {"rows": [{"values": [{"note": "Source: ..."}]}], "fields": "note", "start": {"sheetId": 0, "rowIndex": 3, "columnIndex": 2}}}` puts it on C4. *Untested through the connector.*
-- **Grouping rows or columns:** `{"addDimensionGroup": {"range": {"sheetId": 0, "dimension": "ROWS", "startIndex": 4, "endIndex": 12}}}` groups rows 5 to 12; the indexes are 0-based with an exclusive end, like grid ranges. *Untested through the connector.*
-- **Banding:** `addBanding` with a `bandedRange` whose `rowProperties` set `headerColor`, `firstBandColor` and `secondBandColor`. The banding extends to rows added inside the range, so make the range run past the last row of data. *Untested through the connector.*
+- **Source notes:** an `updateCells` request sets a cell's note: `{"updateCells": {"rows": [{"values": [{"note": "Source: ..."}]}], "fields": "note", "start": {"sheetId": 0, "rowIndex": 3, "columnIndex": 2}}}` puts it on C4. *Untested through the MCP server.*
+- **Grouping rows or columns:** `{"addDimensionGroup": {"range": {"sheetId": 0, "dimension": "ROWS", "startIndex": 4, "endIndex": 12}}}` groups rows 5 to 12; the indexes are 0-based with an exclusive end, like grid ranges. *Untested through the MCP server.*
+- **Banding:** `addBanding` with a `bandedRange` whose `rowProperties` set `headerColor`, `firstBandColor` and `secondBandColor`. The banding extends to rows added inside the range, so make the range run past the last row of data. *Untested through the MCP server.*
 
 ## Create
 
@@ -196,7 +196,7 @@ python <skill>/scripts/sheets_helper.py range "'P&L Model'!B4:D10" --meta meta.j
 ## Read
 
 - **Tabs and IDs:** `get_spreadsheet` with `fields: ["sheets.properties"]`. It returns each tab's `title`, `sheetId`, and grid size. Keep it small: never call `get_spreadsheet` without `fields`.
-- **Field masks: one path per array item, no parentheses.** This connector rejects `sheets.properties(sheetId,title)` and `"spreadsheetId,properties.title"` as one item. Pass separate items instead: `["spreadsheetId", "properties.title", "sheets.properties"]`.
+- **Field masks: one path per array item, no parentheses.** This server rejects `sheets.properties(sheetId,title)` and `"spreadsheetId,properties.title"` as one item. Pass separate items instead: `["spreadsheetId", "properties.title", "sheets.properties"]`.
 - **Displayed values:** `get_values` returns what the UI shows, as strings (`"$125"`, `"25.0%"`, `"#DIV/0!"`). It has no option for formulas or raw values. An empty row comes back as `[]`, trailing empty cells and rows are dropped, and a fully empty range comes back with no `values` key at all.
 - **Read to the end of the data with an open range.** On a small tab, `'Log'!A:F` returns the header and every filled row, and nothing past the last one, so one read gives both the layout and where the data ends. Don't guess a fixed end such as `A1:Z1000`: a range past the tab's last row can fail with "exceeds grid limits", and deleting rows makes the tab shorter. To format a column down to the end, leave `endRowIndex` out of the grid range (`sheets_helper.py range "D2:D"` does this).
 - **Formulas, raw values, and errors:** read the grid instead. Use exactly this call, which is small and has everything the helper needs:
@@ -277,7 +277,7 @@ For one tab whose `sheetId` you already know, such as `0` on a new sheet, pass `
 
 Use `LINE` for trends over time, `BAR` or `COLUMN` for comparisons, and set `headerCount: 1` when the first row is a label.
 
-- **A chart that will be embedded in a Slides deck** follows the deck's existing chart style. When the deck has none: no chart title, since the slide carries the label; no legend; and a value label on every bar. For those, leave `title` out of the `spec`, set `"legendPosition": "NO_LEGEND"` on `basicChart`, and add `"dataLabel": {"type": "DATA"}` to each bar or column series. Leave `dataLabel` off a line series: a line's few point labels and its name go on the slide as text boxes. To color a single bar, use the series' `styleOverrides` (`[{"index": 3, "colorStyle": {"rgbColor": {...}}}]`). *Untested through the connector.*
+- **A chart that will be embedded in a Slides deck** follows the deck's existing chart style. When the deck has none: no chart title, since the slide carries the label; no legend; and a value label on every bar. For those, leave `title` out of the `spec`, set `"legendPosition": "NO_LEGEND"` on `basicChart`, and add `"dataLabel": {"type": "DATA"}` to each bar or column series. Leave `dataLabel` off a line series: a line's few point labels and its name go on the slide as text boxes. To color a single bar, use the series' `styleOverrides` (`[{"index": 3, "colorStyle": {"rgbColor": {...}}}]`). *Untested through the MCP server.*
 
 ## Verify
 
@@ -293,7 +293,7 @@ Sheets supports `XLOOKUP`, `FILTER`, `UNIQUE`, and `SORT`, so the `xlsx` skill's
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `Invalid field: sheets.properties(sheetId,title)` | The connector rejects parenthesized field masks | Pass one full path per array item: `["sheets.properties"]`. |
+| `Invalid field: sheets.properties(sheetId,title)` | The server rejects parenthesized field masks | Pass one full path per array item: `["sheets.properties"]`. |
 | `Invalid field: user_entered_format(number_format` | Parentheses in a request's `fields` | Use comma-separated full paths. `sheets_helper.py format` does this for you. |
 | An ID lost its leading zeros, or text became a date | Both write tools parse input like the UI | Prefix the value with `'`. |
 | A formula shows up as a value you typed | A computed result was written instead of a formula | Write the formula string starting with `=`. |

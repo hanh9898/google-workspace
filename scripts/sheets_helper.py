@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Helpers for the Google Sheets connector (get_spreadsheet / update_spreadsheet).
+"""Helpers for the Google Sheets MCP server (get_spreadsheet / update_spreadsheet).
 
 The Sheets batch API addresses cells by numeric sheetId and 0-based, end-exclusive
 indexes, takes colors as 0-1 floats, and needs a field mask for every format
-change. This connector also rejects field masks written with parentheses. These
+change. The Sheets MCP server also rejects field masks written with parentheses. These
 commands do that bookkeeping so requests are right the first time.
 
 Usage:
@@ -258,7 +258,7 @@ def format_requests(spec, ids, default_id):
             fmt["wrapStrategy"] = "WRAP" if rule["wrap"] else "OVERFLOW_CELL"
             fields.append("userEnteredFormat.wrapStrategy")
         if fields:
-            # Comma-separated full paths: this connector rejects masks with parentheses.
+            # Comma-separated full paths: the Sheets MCP server rejects masks with parentheses.
             reqs.append({"repeatCell": {"range": rng, "cell": {"userEnteredFormat": fmt},
                                         "fields": ",".join(fields)}})
         if "borders" in rule:

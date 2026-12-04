@@ -1,6 +1,6 @@
 # Google Slides reference
 
-**As a first step, before you build, rewrite or restyle any slide, in a new deck or an existing one, you must read the design rules below in full. Before you add or change a chart, also read `references/charts.md`.** After the rules come the Slides connector's tools and how to carry out the rules with them.
+**As a first step, before you build, rewrite or restyle any slide, in a new deck or an existing one, you must read the design rules below in full. Before you add or change a chart, also read `references/charts.md`.** After the rules come the Slides MCP server's tools and how to carry out the rules with them.
 
 # Slide design
 
@@ -225,9 +225,9 @@ Slide copy should read as though a person wrote it. When readers think something
 - **Low contrast.** Icons and text need strong contrast against their background: no light text on a light background or dark text on a dark one.
 - **Styling one slide and leaving the rest plain.** Apply the design to every slide, or keep every slide simple.
 
-# Slides connector
+# Slides MCP server
 
-This part covers the Slides connector: `read_presentation`, `read_slide_page`, `read_slide_page_thumbnail`, and `update_presentation`. Most of the behavior here was tested against Google's Slides API; the rest was seen through the connector, and a few rules have not been checked yet.
+This part covers the Google Slides MCP server: `read_presentation`, `read_slide_page`, `read_slide_page_thumbnail`, and `update_presentation`. Most of the behavior here was tested against Google's Slides API; the rest was seen through the MCP server, and a few rules have not been checked yet.
 
 ## Applying the design rules
 
@@ -239,7 +239,7 @@ The design rules are above. What follows is specific to building with `update_pr
 - **Masters.** This reference has no tested recipe for changing a deck's master or theme, so skip the master steps in "Starting from the deck's design". On a new deck, give the elements you add the same fonts and colors on every slide, and put a background or logo on each slide that needs it. For a restyle, change each slide directly and tell the user the master is unchanged.
 - **Warnings.** `build` warns about text under 14 pt unless it is a footer line: a box at most 0.5 in tall that ends within 0.8 in of the bottom of the slide. The design rules allow some other small text: the second line of a chart label, a chart's year row and callouts, a source line that isn't a footer line, and text matched to a template's smaller size. Those warnings can stay; fix every other warning.
 - **Fonts.** Use Google fonts, such as Arial, Roboto, Lato, Montserrat, or Merriweather.
-- **Tables.** `"header": true` bolds the header row. Leave `header_fill` and `header_color` unset, because the design rules give the header row bold text and nothing else, and set `"col_align"` to `"END"` for number columns. Bold the first column with `updateTextStyle` and `cellLocation` (Tables in Edit recipes), appended after `build`'s requests, since `build` sets every cell outside the header row to not bold. This reference has no tested way to set the row-only borders the design rules ask for: `build` sets no borders, and no border request has been tested through the connector, so a new table keeps the theme's default borders.
+- **Tables.** `"header": true` bolds the header row. Leave `header_fill` and `header_color` unset, because the design rules give the header row bold text and nothing else, and set `"col_align"` to `"END"` for number columns. Bold the first column with `updateTextStyle` and `cellLocation` (Tables in Edit recipes), appended after `build`'s requests, since `build` sets every cell outside the header row to not bold. This reference has no tested way to set the row-only borders the design rules ask for: `build` sets no borders, and no border request has been tested through the MCP server, so a new table keeps the theme's default borders.
 - **Charts.** A linked Sheets chart takes its look from the chart in the Sheet, so build it there to the standard `references/charts.md` picks: the deck's chart style when its charts share one, otherwise the house standard. Under the house standard, leave the chart's title off and put its label in a text box above it on the slide. This reference has no tested way to label only chosen points in a Sheets chart, or to draw line-end names, a year row, callouts or growth arrows there, so put those on the slide as text boxes and shapes, and check their positions on the rendered slide.
 
 ## Create
@@ -265,7 +265,7 @@ Choose a route based on the deck.
 ["revisionId,pageSize,layouts(objectId,layoutProperties.name),slides(objectId,slideProperties.layoutObjectId,pageElements(objectId,size,transform,shape(shapeType,placeholder,text.textElements(textRun(content,style.fontSize,style.bold))),table(rows,columns,tableColumns,tableRows(rowHeight,tableCells(location,text.textElements.textRun.content))),image.contentUrl,sheetsChart(spreadsheetId,chartId),line.lineType,elementGroup.children.objectId))"]
 ```
 
-  Unlike the Sheets connector, Slides accepts parentheses in masks.
+  Unlike the Sheets server, Slides accepts parentheses in masks.
 - **One slide:** `read_slide_page` with a `pageId` and a mask starting at `pageElements(...)`.
 - **Text only:** Drive `read_file_content` gives the deck's text compactly when you only need to know what it says.
 - **Outline with real geometry:** save the masked read to a file and run:
@@ -351,7 +351,7 @@ Then `insertText` into `s2_title` and `s2_body`. Placeholder text takes the them
 python <skill>/scripts/render_export.py <saved export> render --pages 3-4
 ```
 
-   Open each page image and check for overflow, overlap, clipped text, and low contrast. `read_slide_page_thumbnail` returns an image URL instead; use it only if your surface can open image URLs, since some environments can't.
+   Open each page image and check for overflow, overlap, clipped text, and low contrast. `read_slide_page_thumbnail` returns an image URL instead; use it only if your environment can open image URLs, since some environments can't.
 3. Fix the problems, then check again. If you can't run code or render, rely on step 1 and tell the user you couldn't check the layout visually.
 
 ## Slides failures

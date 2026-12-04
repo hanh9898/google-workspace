@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Helpers for the Google Slides connector (read_presentation / update_presentation).
+"""Helpers for the Google Slides MCP server (read_presentation / update_presentation).
 
 Slides positions everything in EMU (914400 per inch), and an element's rendered
 size is its `size` times its transform scale; a table's size comes from its

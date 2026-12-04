@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index helpers for the Google Docs connector (read_doc / update_doc).
+"""Index helpers for the Google Docs MCP server (read_doc / update_doc).
 
 read_doc returns the full documents.get JSON, which is large. This script reads
 that JSON from a file and prints only what an edit needs, so the document never

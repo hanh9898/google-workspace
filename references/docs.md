@@ -1,6 +1,6 @@
 # Google Docs reference
 
-As a first step, before you create a Google Doc or change one, you must read the design rules below in full: how a document should look and read, and how to edit one. After them, "Applying the design rules" says how to carry out the rules with these tools, and the rest of the file covers the Docs connector's `read_doc` and `update_doc` and the Drive tools that help with Docs.
+As a first step, before you create a Google Doc or change one, you must read the design rules below in full: how a document should look and read, and how to edit one. After them, "Applying the design rules" says how to carry out the rules with these tools, and the rest of the file covers the Google Docs MCP server's `read_doc` and `update_doc` and the Drive tools that help with Docs.
 
 # Document design
 
@@ -156,11 +156,11 @@ Some of the design rules above act on a named style (Normal text, Heading 1 to 6
 - **Whether a tab is pageless:** in the `read_doc` result, check the tab you are editing. It is pageless when `documentFormat.documentMode` is `PAGELESS` in its `documentTab.documentStyle`, or in the top-level `documentStyle` when there is no `tabs` key. In a pageless tab, don't add page numbers, headers, footers or columns; tell the user to switch it to pages first, with Format > Switch to Pages format.
 - **Page setup, when the user asks for a change:** send `updateDocumentStyle` with `tabId` on the request itself (it has no location or range), the new values in `documentStyle`, and only those field names in `fields`, without the `documentStyle.` prefix: `{"updateDocumentStyle": {"tabId": "t.0", "documentStyle": {"marginTop": {"magnitude": 54, "unit": "PT"}}, "fields": "marginTop"}}`. A field named in `fields` but missing from `documentStyle` is cleared, so never use `*`, which names every field.
 
-These are based on the Docs API reference and have not been tested through the connector.
+These are based on the Docs API reference and have not been tested through the MCP server.
 
 ## Create
 
-Call Drive `create_file` with `contentMimeType: "text/html"` and the document as `textContent`. Drive converts `<h1>`, `<h2>`, `<p>`, `<ul>`, `<ol>`, `<b>`, `<i>`, and `<a>` into native Docs formatting. This is much faster and less error-prone than building a new doc with Docs edit requests. Use the Docs connector for changes after that. For a Word file the user will download rather than edit in Google Docs, use the `docx` skill instead.
+Call Drive `create_file` with `contentMimeType: "text/html"` and the document as `textContent`. Drive converts `<h1>`, `<h2>`, `<p>`, `<ul>`, `<ol>`, `<b>`, `<i>`, and `<a>` into native Docs formatting. This is much faster and less error-prone than building a new doc with Docs edit requests. Use the Docs MCP server for changes after that. For a Word file the user will download rather than edit in Google Docs, use the `docx` skill instead.
 
 ## How a doc is addressed
 
@@ -272,7 +272,7 @@ To fill a table that already exists, a cell's text goes at its first paragraph's
 
 **Change table structure.** `insertTableRow`, `deleteTableRow`, `insertTableColumn`, and `deleteTableColumn` take `tableCellLocation: {"tableStartLocation": {"index": <table startIndex>}, "rowIndex": r, "columnIndex": c}`. `updateTableCellStyle` sets cell backgrounds over a `tableRange` built from the same location plus `rowSpan` and `columnSpan`. Colors use `rgbColor` values from 0 to 1. A row inserted below a bold header row comes out bold, a new column copies its neighbor's width and background, and `unmergeTableCells` leaves all of the merged text in the first cell. To delete a whole table, delete exactly `[table startIndex, table endIndex]`.
 
-**Suggest instead of edit.** Add `"writeMode": "SUGGEST"` to `writeControl`, and the same requests land as tracked suggestions that the doc's owner can accept or reject. Use it when the user asks for suggestions, redlines, tracked changes, or a review, or when the doc belongs to someone else and the user wants to propose rather than change. You can't accept or reject suggestions through the API, so tell the user they're waiting in the doc. Before you tell them, read the doc again with `read_doc` and run `outline`: inserted and deleted text should show as `[+...]` or `[-...]` (outline doesn't show suggested formatting changes). If new text shows as plain text, or deleted text is gone instead of showing as `[-...]`, the change was made directly; say so, and don't call it a suggestion. Suggested deletions stay in the index space until someone resolves them; see "How a doc is addressed". The connector has answered this mode with "Unsupported WriteControl mode". If it does, make no direct edits in its place: tell the user suggestions aren't available, and offer to list the proposed changes in your reply or to edit directly.
+**Suggest instead of edit.** Add `"writeMode": "SUGGEST"` to `writeControl`, and the same requests land as tracked suggestions that the doc's owner can accept or reject. Use it when the user asks for suggestions, redlines, tracked changes, or a review, or when the doc belongs to someone else and the user wants to propose rather than change. You can't accept or reject suggestions through the API, so tell the user they're waiting in the doc. Before you tell them, read the doc again with `read_doc` and run `outline`: inserted and deleted text should show as `[+...]` or `[-...]` (outline doesn't show suggested formatting changes). If new text shows as plain text, or deleted text is gone instead of showing as `[-...]`, the change was made directly; say so, and don't call it a suggestion. Suggested deletions stay in the index space until someone resolves them; see "How a doc is addressed". The Docs MCP server has answered this mode with "Unsupported WriteControl mode". If it does, make no direct edits in its place: tell the user suggestions aren't available, and offer to list the proposed changes in your reply or to edit directly.
 
 ```json
 {"documentId": "...", "requests": [...],
