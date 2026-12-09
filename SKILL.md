@@ -52,7 +52,7 @@ Drive can create all three file types. It can't edit a file after that. Without 
 
 Example: "I can create the sheet now. If you want changes later, add the Google Sheets MCP server first. Then I can edit this file, and the link will stay the same."
 
-**Setting up a server.** All nine servers can share one OAuth client: a Google Cloud OAuth client of type *Desktop app* with *Use this client for an AI-powered agent* selected. Enable each server's API in the same project, keep Google Auth Platform **Audience** on `Personal`, `Internal`, or `In production` (to avoid the 7-day `Testing` cap), and ensure authorization uses `access_type=offline` so Google issues a long-lived refresh token (see `references/comms-and-auth.md`). Keep the client secret in the agent's secret store, never in chat or in a file, then sign in once per server. Google notes that client settings can take from 5 minutes to a few hours to take effect, so a sign-in failure right after setup is usually resolved by waiting, not by changing the setup.
+**Setting up a server.** For full step-by-step setup (browser-assisted when browser tools are available, or guided manual fallback) — including Google Cloud project, MCP APIs, Audience (`Personal`/`Internal`/`In production`), shared OAuth client, all 9 server endpoints, `access_type=offline` refresh-token recovery, and live smoke tests — read `skills/setup-google-workspace/SKILL.md`. All nine servers can share one Desktop OAuth client (keep the client secret in the agent's secret store, never in chat or in a file). Google notes that client settings can take from 5 minutes to a few hours to take effect, so a sign-in failure right after setup is usually resolved by waiting, not by changing the setup.
 
 ## 2. Rules for every file
 
